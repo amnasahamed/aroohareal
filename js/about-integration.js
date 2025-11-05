@@ -18,6 +18,16 @@ document.addEventListener('DOMContentLoaded', async function() {
 });
 
 /**
+ * Escape HTML to prevent XSS attacks
+ */
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+/**
  * Load Testimonials for About Page
  */
 async function loadTestimonialsForAbout() {
@@ -134,18 +144,24 @@ function createTestimonialItem(testimonial) {
         ? testimonial.description.substring(0, 150) + '...'
         : testimonial.description;
 
+    // Escape user data to prevent XSS
+    const safeName = escapeHtml(testimonial.name);
+    const safeDesignation = escapeHtml(testimonial.designation || '');
+    const safeDescription = escapeHtml(shortText);
+    const safeImageUrl = escapeHtml(imageUrl);
+
     col.innerHTML = `
         <div class="ts-image">
-            <img src="${imageUrl}" alt="${testimonial.name}">
+            <img src="${safeImageUrl}" alt="${safeName}">
         </div>
         <div class="ts-content">
-            <h4 class="mar-bottom-5">${testimonial.name}</h4>
-            <p class="mar-bottom-5">${testimonial.designation || ''}</p>
+            <h4 class="mar-bottom-5">${safeName}</h4>
+            <p class="mar-bottom-5">${safeDesignation}</p>
             <ul class="list-inline">
                 ${starsHtml}
             </ul>
             <div class="testimonial-text">
-                <p class="short-text">${shortText}</p>
+                <p class="short-text">${safeDescription}</p>
             </div>
         </div>
     `;
