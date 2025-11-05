@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Testimonials Debug Test</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        body { padding: 20px; }
+        .debug-info { background: #f0f0f0; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Testimonials Integration Debug Page</h1>
+
+        <div class="debug-info">
+            <h3>Debug Information</h3>
+            <p id="status">Loading...</p>
+            <div id="api-response"></div>
+        </div>
+
+        <h2>Testimonials Section</h2>
+        <div class="content review-bg pad-top-50 pad-bottom-50">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Testimonials from Backend</h2>
+                </div>
+                <div class="row">
+                    <div class="review-slider">
+                        <p>Static placeholder - should be replaced by backend data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script>
+        // Simple backend integration test
+        const BACKEND_URL = 'http://localhost:8000/backend/api';
+
+        async function testTestimonials() {
+            const statusEl = document.getElementById('status');
+            const apiEl = document.getElementById('api-response');
+
+            try {
+                statusEl.innerHTML = '⏳ Fetching testimonials from API...';
+
+                const response = await fetch(`${BACKEND_URL}/testimonials.php?status=active&limit=6`);
+                const result = await response.json();
+
+                apiEl.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+
+                if (result.success && result.data && result.data.data) {
+                    const testimonials = result.data.data;
+                    statusEl.innerHTML = `<span class="success">✅ SUCCESS: Loaded ${testimonials.length} testimonials</span>`;
+
+                    renderTestimonials(testimonials);
+                } else {
+                    statusEl.innerHTML = '<span class="error">❌ ERROR: No data returned</span>';
+                }
+            } catch (error) {
+                statusEl.innerHTML = `<span class="error">❌ ERROR: ${error.message}</span>`;
+                console.error(error);
+            }
+        }
+
+        function renderTestimonials(testimonials) {
+            const container = document.querySelector('.review-slider');
+            container.innerHTML = '';
+
+            testimonials.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'col-md-4 reviews-list align-center';
+
+                card.innerHTML = `
+                    <div class="list-rv-detail">
+                        <p class="mar-0">
+                            <i class="fa fa-quote-left mar-right-10"></i>${t.description}
+                        </p>
+                    </div>
+                    <div class="rev-author mar-top-40">
+                        <div class="rev-image">
+                            <img src="${t.image_url}" alt="${t.name}" style="width: 80px; height: 80px; border-radius: 50%;">
+                        </div>
+                        <div class="rev-content mar-left-20">
+                            <h4 class="mar-bottom-5">${t.name}</h4>
+                            <p class="mar-bottom-5">${t.designation}</p>
+                            <ul class="list-inline">
+                                <li><i class="fa fa-star"></i></li>
+                                <li><i class="fa fa-star"></i></li>
+                                <li><i class="fa fa-star"></i></li>
+                                <li><i class="fa fa-star"></i></li>
+                                <li><i class="fa fa-star"></i></li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            console.log('✅ Rendered', testimonials.length, 'testimonials');
+        }
+
+        // Run test on page load
+        document.addEventListener('DOMContentLoaded', testTestimonials);
+    </script>
+</body>
+</html>
