@@ -1,10 +1,11 @@
 /**
- * Backend Integration Script - LOCAL DEVELOPMENT
- * Handles form submissions to PHP backend running on localhost
+ * Backend Integration Script
+ * Handles form submissions to PHP backend
+ * Uses Config.js for environment-based URLs
  */
 
-// Configuration - Using localhost for testing
-const BACKEND_URL = 'http://localhost:8000/backend/api';
+// Get backend URL from config (loaded via config.js)
+const BACKEND_URL = window.Config ? window.Config.BACKEND_URL : 'http://localhost:8000/backend/api';
 
 /**
  * Escape HTML to prevent XSS

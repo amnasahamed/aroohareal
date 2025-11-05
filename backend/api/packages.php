@@ -63,12 +63,15 @@ function getAllPackages() {
         $params[] = '%' . $search . '%';
     }
 
+    $config = require BASE_PATH . '/config/database.php';
+    $prefix = $config['prefix'];
+
     $result = paginate('packages', $page, ITEMS_PER_PAGE, $where, $params);
 
-    // Get pricing for each package
+    // Get pricing for each package using proper table prefix
     foreach ($result['data'] as &$package) {
         $pricing = db()->fetchOne(
-            "SELECT * FROM package_pricing WHERE package_id = ? ORDER BY id DESC LIMIT 1",
+            "SELECT * FROM {$prefix}package_pricing WHERE package_id = ? ORDER BY id DESC LIMIT 1",
             [$package['id']]
         );
         $package['pricing'] = $pricing;
@@ -81,7 +84,10 @@ function getAllPackages() {
  * Get package by ID with all related data
  */
 function getPackageById($id) {
-    $package = db()->fetchOne("SELECT * FROM packages WHERE id = ?", [$id]);
+    $config = require BASE_PATH . '/config/database.php';
+    $prefix = $config['prefix'];
+
+    $package = db()->fetchOne("SELECT * FROM {$prefix}packages WHERE id = ?", [$id]);
 
     if (!$package) {
         errorResponse('Package not found', 404);
@@ -89,25 +95,25 @@ function getPackageById($id) {
 
     // Get package days/itinerary
     $package['days'] = db()->fetchAll(
-        "SELECT * FROM package_days WHERE package_id = ? ORDER BY day_number ASC",
+        "SELECT * FROM {$prefix}package_days WHERE package_id = ? ORDER BY day_number ASC",
         [$id]
     );
 
     // Get highlight images
     $package['highlight_images'] = db()->fetchAll(
-        "SELECT * FROM package_highlight_images WHERE package_id = ?",
+        "SELECT * FROM {$prefix}package_highlight_images WHERE package_id = ?",
         [$id]
     );
 
     // Get additional details
     $package['additional_details'] = db()->fetchAll(
-        "SELECT * FROM package_additional_details WHERE package_id = ?",
+        "SELECT * FROM {$prefix}package_additional_details WHERE package_id = ?",
         [$id]
     );
 
     // Get pricing
     $package['pricing'] = db()->fetchAll(
-        "SELECT * FROM package_pricing WHERE package_id = ? ORDER BY departure_date ASC",
+        "SELECT * FROM {$prefix}package_pricing WHERE package_id = ? ORDER BY departure_date ASC",
         [$id]
     );
 
@@ -135,8 +141,11 @@ function createPackage() {
     // Generate slug
     $slug = generateSlug($input['name']);
 
+    $config = require BASE_PATH . '/config/database.php';
+    $prefix = $config['prefix'];
+
     // Check if slug already exists
-    $existing = db()->fetchOne("SELECT id FROM packages WHERE slug = ?", [$slug]);
+    $existing = db()->fetchOne("SELECT id FROM {$prefix}packages WHERE slug = ?", [$slug]);
     if ($existing) {
         $slug .= '-' . time();
     }
@@ -272,8 +281,11 @@ function deletePackage() {
         errorResponse('Package ID is required');
     }
 
+    $config = require BASE_PATH . '/config/database.php';
+    $prefix = $config['prefix'];
+
     // Get package images to delete files
-    $images = db()->fetchAll("SELECT * FROM package_highlight_images WHERE package_id = ?", [$id]);
+    $images = db()->fetchAll("SELECT * FROM {$prefix}package_highlight_images WHERE package_id = ?", [$id]);
 
     // Delete package (cascade will handle related tables)
     $success = db()->delete('packages', 'id = ?', [$id]);

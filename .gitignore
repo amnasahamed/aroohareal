@@ -1,0 +1,59 @@
+# Environment Configuration
+.env
+.env.local
+.env.production
+
+# Database
+*.sql
+!database_schema.sql
+
+# Uploads
+backend/uploads/**
+!backend/uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+vendor/
+
+# Logs
+*.log
+logs/
+error_log
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Build files
+dist/
+build/
+*.min.js
+*.min.css
+
+# Package manager
+package-lock.json
+composer.lock
+
+# Backup files
+*.backup
+*.bak
+*.old
+
+# Sensitive information
+config/database.php
+config/email.php
+credentials.*
+secrets.*

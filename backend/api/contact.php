@@ -58,19 +58,36 @@ function getContacts() {
  * Submit contact form
  */
 function submitContact() {
+    // Rate limiting check
+    checkRateLimit();
+
     $input = $_POST;
 
     // Validate required fields
-    $required = ['first_name', 'email', 'comments'];
-    foreach ($required as $field) {
-        if (empty($input[$field])) {
-            errorResponse(ucfirst(str_replace('_', ' ', $field)) . ' is required');
-        }
+    if (!validateRequired($input, ['first_name', 'email', 'comments'])) {
+        return;
     }
 
     // Validate email
     if (!validateEmail($input['email'])) {
         errorResponse('Invalid email address');
+        return;
+    }
+
+    // Validate input lengths
+    if (strlen($input['first_name']) > 100) {
+        errorResponse('First name is too long (max 100 characters)');
+        return;
+    }
+
+    if (isset($input['last_name']) && strlen($input['last_name']) > 100) {
+        errorResponse('Last name is too long (max 100 characters)');
+        return;
+    }
+
+    if (strlen($input['comments']) > 2000) {
+        errorResponse('Comment is too long (max 2000 characters)');
+        return;
     }
 
     // Sanitize data
@@ -88,18 +105,26 @@ function submitContact() {
 
     if ($id) {
         // Send email notification
-        $emailHandler = new EmailHandler();
-        $emailSent = $emailHandler->sendContactNotification($data);
+        try {
+            $emailHandler = new EmailHandler();
+            $emailSent = $emailHandler->sendContactNotification($data);
 
-        if ($emailSent) {
+            if ($emailSent) {
+                successResponse(
+                    ['id' => $id],
+                    'Thank you for contacting us! We will get back to you soon.'
+                );
+            } else {
+                successResponse(
+                    ['id' => $id, 'email_status' => 'failed'],
+                    'Your message has been received, but email notification failed.'
+                );
+            }
+        } catch (Exception $e) {
+            error_log("Email notification error: " . $e->getMessage());
             successResponse(
-                ['id' => $id],
-                'Thank you for contacting us! We will get back to you soon.'
-            );
-        } else {
-            successResponse(
-                ['id' => $id, 'email_status' => 'failed'],
-                'Your message has been received, but email notification failed.'
+                ['id' => $id, 'email_status' => 'error'],
+                'Your message has been received.'
             );
         }
     } else {

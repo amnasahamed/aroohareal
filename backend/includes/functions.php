@@ -58,15 +58,72 @@ function successResponse($data, $message = 'Success') {
  * Handle CORS
  */
 function handleCORS() {
-    header('Access-Control-Allow-Origin: ' . ALLOW_ORIGIN);
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowedOrigins = CORS_ALLOWED_ORIGINS;
+
+    // Check if origin is allowed
+    if (in_array('*', $allowedOrigins)) {
+        header('Access-Control-Allow-Origin: *');
+    } elseif (in_array($origin, $allowedOrigins)) {
+        header('Access-Control-Allow-Origin: ' . $origin);
+        header('Vary: Origin');
+    } else {
+        // Origin not allowed - still allow request but don't set CORS headers
+        // This lets the browser block the cross-origin request
+    }
+
     header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+    header('Access-Control-Allow-Credentials: true');
     header('Access-Control-Max-Age: 86400');
 
     if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
         http_response_code(200);
         exit;
     }
+}
+
+/**
+ * Rate Limiting
+ * Limits requests per IP address
+ */
+function checkRateLimit($identifier = null) {
+    if (!RATE_LIMIT_ENABLED) {
+        return true;
+    }
+
+    // Use IP address if no identifier provided
+    $identifier = $identifier ?? $_SERVER['REMOTE_ADDR'];
+    $key = 'rate_limit_' . md5($identifier);
+
+    // Start session if not already started
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $now = time();
+    $windowStart = $now - RATE_LIMIT_WINDOW;
+
+    // Initialize or get existing rate limit data
+    if (!isset($_SESSION[$key])) {
+        $_SESSION[$key] = [];
+    }
+
+    // Remove old requests outside the time window
+    $_SESSION[$key] = array_filter($_SESSION[$key], function($timestamp) use ($windowStart) {
+        return $timestamp > $windowStart;
+    });
+
+    // Check if limit exceeded
+    if (count($_SESSION[$key]) >= RATE_LIMIT_MAX_REQUESTS) {
+        errorResponse('Too many requests. Please try again later.', 429);
+        return false;
+    }
+
+    // Add current request timestamp
+    $_SESSION[$key][] = $now;
+
+    return true;
 }
 
 /**
@@ -370,7 +427,21 @@ function verifyCSRFToken($token) {
  * Check if user is logged in
  */
 function isLoggedIn() {
-    return isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
+    // Check session timeout
+    if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
+        if (isset($_SESSION['login_time'])) {
+            if (time() - $_SESSION['login_time'] > SESSION_TIMEOUT) {
+                // Session expired
+                session_unset();
+                session_destroy();
+                return false;
+            }
+            // Refresh login time
+            $_SESSION['login_time'] = time();
+        }
+        return true;
+    }
+    return false;
 }
 
 /**
@@ -381,4 +452,47 @@ function requireLogin() {
         header('Location: /backend/admin/login.php');
         exit;
     }
+}
+
+/**
+ * Validate required fields
+ */
+function validateRequired($data, $required) {
+    $missing = [];
+    foreach ($required as $field) {
+        if (!isset($data[$field]) || trim($data[$field]) === '') {
+            $missing[] = ucfirst(str_replace('_', ' ', $field));
+        }
+    }
+
+    if (!empty($missing)) {
+        errorResponse(implode(', ', $missing) . ' ' . (count($missing) > 1 ? 'are' : 'is') . ' required');
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Validate numeric field
+ */
+function validateNumeric($value, $fieldName, $min = null, $max = null) {
+    if (!is_numeric($value)) {
+        errorResponse(ucfirst($fieldName) . ' must be a number');
+        return false;
+    }
+
+    $value = floatval($value);
+
+    if ($min !== null && $value < $min) {
+        errorResponse(ucfirst($fieldName) . ' must be at least ' . $min);
+        return false;
+    }
+
+    if ($max !== null && $value > $max) {
+        errorResponse(ucfirst($fieldName) . ' must be at most ' . $max);
+        return false;
+    }
+
+    return true;
 }

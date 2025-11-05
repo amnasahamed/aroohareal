@@ -1,0 +1,321 @@
+/**
+ * Custom CSS Overrides
+ * Removes gradients and modernizes UI
+ *
+ * This file overrides gradient-heavy styles with modern, solid colors
+ * Brand Color: #06b0a7 (teal/turquoise)
+ */
+
+/* ===================================
+   GRADIENT REMOVAL - Replace with solid colors
+   =================================== */
+
+/* Remove gradient overlays on images */
+.trend-item .trend-image::before,
+.destination-item .destination-image::before {
+    background: rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Package cards - Remove gradient overlays */
+.trend-full-width .trend-content-box,
+.destinations1-content-box {
+    background: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Remove gradient from pricing boxes */
+.pricing-item .pricing-rate {
+    background: #06b0a7 !important;
+}
+
+/* Remove gradient from buttons - Use solid brand color */
+.biz-btn,
+.btn-primary,
+.button,
+.submit-btn {
+    background: #06b0a7 !important;
+    background-image: none !important;
+    border: 2px solid #06b0a7 !important;
+    transition: all 0.3s ease;
+}
+
+.biz-btn:hover,
+.btn-primary:hover,
+.button:hover,
+.submit-btn:hover {
+    background: #05998f !important;
+    border-color: #05998f !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(6, 176, 167, 0.3);
+}
+
+/* Secondary button style */
+.biz-btn-outline,
+.btn-secondary {
+    background: transparent !important;
+    background-image: none !important;
+    border: 2px solid #06b0a7 !important;
+    color: #06b0a7 !important;
+}
+
+.biz-btn-outline:hover,
+.btn-secondary:hover {
+    background: #06b0a7 !important;
+    color: #fff !important;
+}
+
+/* Remove colorful gradients from decorative elements */
+.card-style-1,
+.card-style-2,
+.card-style-3,
+.card-style-4,
+.card-style-5 {
+    background: #fff !important;
+    background-image: none !important;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Hero/Banner overlays - Subtle dark overlay instead of gradient */
+.banner-slider .swiper-slide::before,
+.video-banner::before {
+    background: rgba(0, 0, 0, 0.45) !important;
+    background-image: none !important;
+}
+
+/* Footer - Solid dark color */
+.footer {
+    background: #1a1a1a !important;
+    background-image: none !important;
+}
+
+/* Section backgrounds - Clean colors */
+.bg-theme {
+    background: #06b0a7 !important;
+    background-image: none !important;
+}
+
+.bg-light-theme {
+    background: #f0f9f8 !important;
+    background-image: none !important;
+}
+
+.bg-dark {
+    background: #2d2d2d !important;
+    background-image: none !important;
+}
+
+.bg-grey {
+    background: #f5f5f5 !important;
+    background-image: none !important;
+}
+
+/* ===================================
+   MODERN UI IMPROVEMENTS
+   =================================== */
+
+/* Card hover effects */
+.trend-item,
+.destination-item,
+.blog-item {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.trend-item:hover,
+.destination-item:hover,
+.blog-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Improved card images */
+.trend-item img,
+.destination-item img,
+.blog-item img {
+    transition: transform 0.4s ease;
+}
+
+.trend-item:hover img,
+.destination-item:hover img,
+.blog-item:hover img {
+    transform: scale(1.05);
+}
+
+/* Modern shadows */
+.box-shadow {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.box-shadow-hover:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Link colors */
+a {
+    color: #06b0a7;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: #05998f;
+}
+
+/* Primary color accents */
+.text-theme,
+.theme-color {
+    color: #06b0a7 !important;
+}
+
+.border-theme {
+    border-color: #06b0a7 !important;
+}
+
+/* Icon backgrounds */
+.icon-box {
+    background: #f0f9f8;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.icon-box:hover {
+    background: #06b0a7;
+    color: #fff;
+}
+
+/* Rating stars */
+.rating .fa-star.checked,
+.rating .fa-star-half.checked {
+    color: #ffa000;
+}
+
+/* Tags and badges */
+.badge,
+.tag {
+    background: #06b0a7;
+    color: #fff;
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-weight: 500;
+}
+
+/* Form inputs - Modern style */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+textarea,
+select {
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px 16px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+    border-color: #06b0a7;
+    box-shadow: 0 0 0 3px rgba(6, 176, 167, 0.1);
+    outline: none;
+}
+
+/* Loading spinner */
+.spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #06b0a7;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Success/Error messages */
+.alert-success {
+    background: #d4edda !important;
+    border-color: #c3e6cb !important;
+    color: #155724 !important;
+}
+
+.alert-error,
+.alert-danger {
+    background: #f8d7da !important;
+    border-color: #f5c6cb !important;
+    color: #721c24 !important;
+}
+
+.alert-info {
+    background: #d1ecf1 !important;
+    border-color: #bee5eb !important;
+    color: #0c5460 !important;
+}
+
+/* ===================================
+   ACCESSIBILITY IMPROVEMENTS
+   =================================== */
+
+/* Focus visible for keyboard navigation */
+*:focus-visible {
+    outline: 2px solid #06b0a7;
+    outline-offset: 2px;
+}
+
+/* Skip to content link */
+.skip-to-content {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: #06b0a7;
+    color: white;
+    padding: 8px;
+    text-decoration: none;
+    z-index: 100;
+}
+
+.skip-to-content:focus {
+    top: 0;
+}
+
+/* ===================================
+   RESPONSIVE IMPROVEMENTS
+   =================================== */
+
+@media (max-width: 768px) {
+    /* Better mobile button sizing */
+    .biz-btn,
+    .btn-primary,
+    .button {
+        padding: 12px 24px;
+        font-size: 14px;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    /* Mobile-friendly cards */
+    .trend-item,
+    .destination-item {
+        margin-bottom: 20px;
+    }
+}
+
+/* ===================================
+   PRINT STYLES
+   =================================== */
+
+@media print {
+    .biz-btn,
+    .btn-primary,
+    .button {
+        background: #000 !important;
+        color: #fff !important;
+        border: 1px solid #000 !important;
+    }
+}

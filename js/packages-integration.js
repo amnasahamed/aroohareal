@@ -1,9 +1,11 @@
 /**
  * Tour Packages Listing Integration Script
  * Dynamically loads tour packages from backend API
+ * Uses Config.js for environment-based URLs
  */
 
-const BACKEND_URL = 'http://localhost:8000/backend/api';
+// Get backend URL from config (loaded via config.js)
+const BACKEND_URL = window.Config ? window.Config.BACKEND_URL : 'http://localhost:8000/backend/api';
 
 document.addEventListener('DOMContentLoaded', async function() {
     await loadPackages();
@@ -123,5 +125,7 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-console.log('🔧 Packages Integration Script Loaded');
-console.log('Backend URL:', BACKEND_URL);
+if (window.Config && window.Config.DEBUG) {
+    console.log('🔧 Packages Integration Script Loaded');
+    console.log('Backend URL:', BACKEND_URL);
+}

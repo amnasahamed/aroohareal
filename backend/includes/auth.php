@@ -64,6 +64,13 @@ function checkSessionTimeout() {
 }
 
 /**
+ * Check if user is logged in
+ */
+function isLoggedIn() {
+    return isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
+}
+
+/**
  * Get current admin user
  */
 function getCurrentUser() {
